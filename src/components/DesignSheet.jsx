@@ -94,8 +94,11 @@ export default function DesignSheet({ design: d, inCart, onAdd, onRemove, onClos
               <h2>{d.name || 'Free design'}</h2>
               <div className="sheet-price">
                 <strong>{free ? 'Free' : money(d.final_price)}</strong>
-                {onSale && <><s>{money(d.listing_rate)}</s><em>{off}% off</em></>}
+                {onSale && <><s>{money(d.listing_rate)}</s><em>{d.offer_percent ? `${Number(d.offer_percent)}` : off}% off</em></>}
               </div>
+              {d.offer_percent && d.offer_ends_at && !free && (
+                <p className="offer-note">Offer price · ends {new Date(d.offer_ends_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true })} IST</p>
+              )}
             </div>
 
             {rows.length > 0 && (

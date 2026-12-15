@@ -41,6 +41,7 @@ export function fetchDesigns({ category, search, offset = 0, limit = 12, signal 
   return request(`/api/store/designs?${q}`, { signal });
 }
 
+export const fetchPrices = (items) => request('/api/store/prices', { method: 'POST', body: { items: items.map((i) => ({ category: i.category, id: i.id })) } });
 export const fetchCourses = () => request('/api/store/courses');
 export const fetchCourse = (id) => request(`/api/store/courses/${encodeURIComponent(id)}`);
 export const fetchCourseSummary = () => request('/api/store/courses/summary');

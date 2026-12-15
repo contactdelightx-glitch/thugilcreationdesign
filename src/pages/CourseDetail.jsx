@@ -110,7 +110,7 @@ function packagesFor(c, priced) {
   return priced.map((p) => {
     const t = PACKAGE_TEXT[p.key];
     return {
-      key: p.key, name: p.name, price: p.price, tagline: t.tagline, popular: t.popular,
+      key: p.key, name: p.name, price: p.price, was: p.offer_percent ? p.price_before_offer : null, off: p.offer_percent, tagline: t.tagline, popular: t.popular,
       features: [
         { text: 'Full core video lectures', on: true },
         { text: months, on: true },
@@ -188,7 +188,7 @@ function PackagesModal({ course, priced, user, onNeedLogin, onSessionExpired, on
                 <h3>{p.name}</h3>
                 {p.popular && <span className="pkg-badge"><HugeiconsIcon icon={SparklesIcon} size={13} strokeWidth={1.8} /> Most popular</span>}
               </div>
-              <div className="pkg-price"><strong>{money(p.price)}</strong><small>Per course / user</small></div>
+              <div className="pkg-price"><strong>{money(p.price)}</strong>{p.was && <><s className="course-was">{money(p.was)}</s><em className="course-off">{Number(p.off)}% off</em></>}<small>Per course / user</small></div>
               <p className="pkg-tag">{p.tagline}</p>
               <ul className="pkg-features">
                 {p.features.map((x) => (
@@ -339,7 +339,8 @@ export default function CourseDetail({ id, onNavigate, user, onNeedLogin, onSess
             </button>
 
             <div className="cd-buy-body">
-              <div className="cd-price"><strong>{c.price > 0 ? money(c.price) : 'Free'}</strong></div>
+              <div className="cd-price"><strong>{c.price > 0 ? money(c.price) : 'Free'}</strong>{c.offer_percent && <><s className="course-was">{money(c.price_before_offer)}</s><em className="course-off">{Number(c.offer_percent)}% off</em></>}</div>
+              {c.offer_percent && c.offer_ends_at && <p className="offer-note">Offer price · ends {new Date(c.offer_ends_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true })} IST</p>}
               {certExtra && <p className="cd-addon">Certification add-on available</p>}
               {enrolled
                 ? <button type="button" className="btn-solid enrol" onClick={() => onNavigate('Learn', c.id)}>Start learning</button>

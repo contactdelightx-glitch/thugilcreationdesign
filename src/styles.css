@@ -1127,3 +1127,8 @@ body:has(.dpk-section) { overflow-x: clip; } /* the row of packages runs to the 
 .video-stage .plyr__control--overlaid { background: rgba(117, 20, 35, 0.9); }
 .video-stage .plyr--video .plyr__control:hover, .video-stage .plyr--video .plyr__control[aria-expanded='true'] { background: #751423; }
 .video-stage .plyr__menu__container { z-index: 5; }
+
+.offer-note { margin: 6px 0 0; font-size: 13px; color: #8a1c2b; font-weight: 600; }
+
+.course-was { margin-left: 8px; font-size: 14px; color: #8a8a8a; font-weight: 400; }
+.course-off { margin-left: 8px; font-size: 12px; font-style: normal; font-weight: 700; color: #fff; background: #8a1c2b; padding: 2px 6px; border-radius: 4px; }

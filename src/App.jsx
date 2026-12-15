@@ -13,7 +13,7 @@ import Terms from './pages/Terms';
 import Contact from './pages/Contact';
 import CartDrawer from './components/CartDrawer';
 import LoginModal from './components/LoginModal';
-import { login, fetchMe, getToken, setToken } from './api';
+import { login, fetchMe, getToken, setToken, fetchPrices } from './api';
 import { STYLE_NAME, specTags } from './components/DesignSheet';
 
 // "#Designs/butta" -> { page: 'Designs', category: 'butta' }
@@ -44,6 +44,27 @@ export default function App() {
   const { page, category } = route;
   const [items, setItems] = useState(() => { try { return JSON.parse(localStorage.getItem('thugil-cart')) || []; } catch { return []; } });
   useEffect(() => { try { localStorage.setItem('thugil-cart', JSON.stringify(items)); } catch { /* private mode: the cart just won't be remembered */ } }, [items]);
+  // The cart remembers the prices from when a design was added; an offer may have started or ended since, so ask the server.
+  useEffect(() => {
+    if (!items.length) return undefined;
+    let live = true;
+    fetchPrices(items).then((r) => {
+      if (!live) return;
+      const by = new Map(r.data.map((p) => [`${p.category}:${p.id}`, p]));
+      setItems((l) => {
+        let changed = false;
+        const next = l.map((i) => {
+          const p = by.get(`${i.category}:${i.id}`);
+          if (!p || (Number(p.final_price) === Number(i.final_price) && Number(p.listing_rate) === Number(i.listing_rate))) return i;
+          changed = true;
+          return { ...i, final_price: p.final_price, listing_rate: p.listing_rate };
+        });
+        return changed ? next : l;
+      });
+    }).catch(() => {});
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cartOpen, items.length]);
   const same = (a, b) => a.category === b.category && a.id === b.id;
   const cart = {
     items,

@@ -41,6 +41,7 @@ function CourseCard({ c, onOpen }) {
         <div className="course-foot">
           <div className="course-price">
             <strong>{c.price > 0 ? money(c.price) : 'Free'}</strong>
+            {c.offer_percent && <><s className="course-was">{money(c.price_before_offer)}</s><em className="course-off">{Number(c.offer_percent)}% off</em></>}
             {certExtra && <small><HugeiconsIcon icon={Certificate01Icon} size={14} strokeWidth={1.6} /> {money(certExtra)} with certificate</small>}
           </div>
           {c.review_count > 0 && (
