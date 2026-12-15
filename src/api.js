@@ -19,6 +19,20 @@ async function request(path, { method = 'GET', body, signal, auth = false } = {}
 // free designs can be downloaded by anyone: the browser just opens this address and saves the file
 export const freeDownloadUrl = (id) => `${API}/api/store/free/${encodeURIComponent(id)}/download`;
 
+// Free design: the channel opens in a new tab (it has to be opened from the click itself, or browsers block it),
+// while the file downloads from this page in the background.
+export const YOUTUBE_URL = 'https://www.youtube.com/c/THUGILCREATION';
+export function downloadFreeDesign(id) {
+  window.open(YOUTUBE_URL, '_blank', 'noopener,noreferrer');
+  const a = document.createElement('a');
+  a.href = freeDownloadUrl(id);
+  a.download = '';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
 export const fetchStyles = () => request('/api/store/categories');
 
 export function fetchDesigns({ category, search, offset = 0, limit = 12, signal }) {

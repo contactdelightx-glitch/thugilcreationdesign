@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Search01Icon, ArrowRight01Icon, ShoppingCart01Icon, Tick02Icon, Download04Icon } from '@hugeicons/core-free-icons';
-import { fetchDesigns, fetchStyles, freeDownloadUrl } from '../api';
+import { fetchDesigns, fetchStyles, freeDownloadUrl, downloadFreeDesign } from '../api';
 import DesignSheet, { STYLE_NAME, specTags } from '../components/DesignSheet';
 
 const LIMIT = 12;
@@ -33,7 +33,7 @@ function DesignCard({ d, showStyle, inCart, onView, onAdd }) {
         {specs.length > 0 && <ul className="design-specs">{specs.map((t) => <li key={t}>{t}</li>)}</ul>}
         <div className="design-actions">
           {d.category === 'free_image' ? (
-            <a className="btn-solid" href={freeDownloadUrl(d.id)} download><HugeiconsIcon icon={Download04Icon} size={18} strokeWidth={1.7} />Download</a>
+            <a className="btn-solid" href={freeDownloadUrl(d.id)} onClick={(e) => { e.preventDefault(); downloadFreeDesign(d.id); }}><HugeiconsIcon icon={Download04Icon} size={18} strokeWidth={1.7} />Download</a>
           ) : (
             <button type="button" className="btn-solid" onClick={onAdd} disabled={inCart} aria-label={inCart ? 'In cart' : `Add ${d.name || 'design'} to cart`}>
               <HugeiconsIcon icon={inCart ? Tick02Icon : ShoppingCart01Icon} size={18} strokeWidth={1.7} />{inCart ? 'In cart' : 'Add to cart'}

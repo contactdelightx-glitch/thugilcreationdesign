@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Cancel01Icon, ShoppingCart01Icon, Tick02Icon, Download04Icon } from '@hugeicons/core-free-icons';
-import { freeDownloadUrl } from '../api';
+import { freeDownloadUrl, downloadFreeDesign } from '../api';
 
 const money = (n) => `₹${Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 const tidy = (v) => String(v).toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
@@ -121,7 +121,7 @@ export default function DesignSheet({ design: d, inCart, onAdd, onRemove, onClos
 
           <footer className="sheet-foot">
             {d.category === 'free_image' ? (
-              <a className="btn-solid" href={freeDownloadUrl(d.id)} download><HugeiconsIcon icon={Download04Icon} size={18} strokeWidth={1.6} /> Download for free</a>
+              <a className="btn-solid" href={freeDownloadUrl(d.id)} onClick={(e) => { e.preventDefault(); downloadFreeDesign(d.id); }}><HugeiconsIcon icon={Download04Icon} size={18} strokeWidth={1.6} /> Download for free</a>
             ) : inCart ? (
               <>
                 <button type="button" className="btn-solid" onClick={onOpenCart}><HugeiconsIcon icon={Tick02Icon} size={18} strokeWidth={1.8} /> In your cart · View cart</button>
