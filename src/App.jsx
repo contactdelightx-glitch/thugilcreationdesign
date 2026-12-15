@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Navbar, { ROUTES } from './components/Navbar';
 import Home from './pages/Home';
+import Maintenance from './pages/Maintenance';
 import Footer from './components/Footer';
 import Designs from './pages/Designs';
 import Courses from './pages/Courses';
@@ -18,7 +19,7 @@ import { STYLE_NAME, specTags } from './components/DesignSheet';
 // "#Designs/butta" -> { page: 'Designs', category: 'butta' }
 const fromHash = () => {
   const [h, category] = window.location.hash.slice(1).split('/');
-  return { page: ROUTES.includes(h) || h === 'Terms' || h === 'Success' || h === 'Enrolled' || h === 'Learn' ? h : 'Home', category: category || null };
+  return { page: ROUTES.includes(h) || h === 'Terms' || h === 'Main' || h === 'Success' || h === 'Enrolled' || h === 'Learn' ? h : 'Home', category: category || null };
 };
 
 export default function App() {
@@ -65,6 +66,8 @@ export default function App() {
     <>
       <Navbar active={page === 'Enrolled' || page === 'Learn' ? 'Courses' : page} onNavigate={navigate} cartCount={items.length} onOpenCart={() => setCartOpen(true)} user={user} onLoginClick={() => setLoginAsk({})} onLogout={doLogout} onMyLearning={() => navigate('Learn')} onPurchases={() => navigate('Purchases')} />
       {page === 'Home' ? (
+        <Maintenance />
+      ) : page === 'Main' ? (
         <Home onNavigate={navigate} />
       ) : page === 'Purchases' ? (
         <Purchases user={user} onNavigate={navigate} onLogin={() => setLoginAsk({})} />
