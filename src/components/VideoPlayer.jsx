@@ -1,108 +1,114 @@
 import { useEffect, useRef, useState } from 'react';
+import 'plyr/dist/plyr.css';
+import plyrIcons from 'plyr/dist/plyr.svg?url'; // the control icons come with the site, not from an outside server
 
-const SKIP = 10; // seconds
+const SKIP = 20; // seconds: the back / forward buttons and the left / right arrow keys
 
 /**
- * Plays a course video. The streams are HLS (.m3u8): Safari plays them natively, other browsers use hls.js
- * (loaded only when a video is actually opened). A change of `url` switches to the new video.
+ * Plays a course video. The streams are HLS (.m3u8) with several qualities: hls.js plays them (loaded only when a
+ * video is actually opened) and Plyr gives the controls, including a Quality menu (Auto, or one fixed quality),
+ * back / forward 20 seconds, speed and fullscreen. Phones whose browser cannot use hls.js play the stream natively.
+ * A change of `url` switches to the new video.
  *   resumeAt     start from this second
- *   skipOnly     the progress bar cannot be dragged or clicked: the only way to move is the left / right arrow keys,
- *                which skip 10 seconds. While a lesson is unfinished, skipping cannot go past the furthest
- *                point already watched by more than 10 seconds.
- *   furthest     the furthest second already watched
- *   finished     the lesson is already done (skipping forward is then free)
  *   onTime       ({ time, duration }) while playing
  *   onPause      ({ time, duration }) when paused or finished
+ *   onEnded      when the video reaches its end
  */
-export default function VideoPlayer({ url, poster, autoPlay = true, resumeAt = 0, furthest = 0, finished = false, skipOnly = false, onTime, onPause, onEnded }) {
-  const videoRef = useRef(null);
+export default function VideoPlayer({ url, poster, autoPlay = true, resumeAt = 0, onTime, onPause, onEnded }) {
+  const hostRef = useRef(null);
   const [state, setState] = useState('loading'); // loading | ready | error
   const keep = useRef({});
-  keep.current = { resumeAt, furthest, finished, skipOnly, onTime, onPause, onEnded };
-  const maxSeen = useRef(0);
-  const lastGood = useRef(0);
-  const allow = useRef(false); // true while one of our own jumps is in progress
+  keep.current = { resumeAt, onTime, onPause, onEnded };
 
   useEffect(() => {
-    const v = videoRef.current;
+    // Plyr moves the <video> into its own wrapper, so the video is made and removed by hand, not by React
+    const host = hostRef.current;
+    const v = document.createElement('video');
+    v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    if (poster) v.poster = poster;
+    host.replaceChildren(v);
+
     let hls;
+    let player;
     let gone = false;
-    maxSeen.current = keep.current.furthest || 0;
-    lastGood.current = 0;
-    allow.current = false;
     setState('loading');
     const fail = () => !gone && setState('error');
+    const info = () => ({ time: v.currentTime, duration: v.duration || 0 });
+    const onTimeUpdate = () => keep.current.onTime?.(info());
+    const onPaused = () => keep.current.onPause?.(info());
+    const onEnd = () => { keep.current.onPause?.(info()); keep.current.onEnded?.(); };
+    v.addEventListener('timeupdate', onTimeUpdate);
+    v.addEventListener('pause', onPaused);
+    v.addEventListener('ended', onEnd);
+
     const ready = () => {
       if (gone) return;
       setState('ready');
       const at = keep.current.resumeAt;
-      if (at > 3 && v.duration && at < v.duration - 3) { allow.current = true; v.currentTime = at; lastGood.current = at; }
+      if (at > 3 && v.duration && at < v.duration - 3) v.currentTime = at;
       if (autoPlay) v.play().catch(() => {}); // a blocked autoplay still leaves the controls
     };
-    const info = () => ({ time: v.currentTime, duration: v.duration || 0 });
-    const onTimeUpdate = () => {
-      if (!v.seeking && !allow.current) { lastGood.current = v.currentTime; maxSeen.current = Math.max(maxSeen.current, v.currentTime); }
-      keep.current.onTime?.(info());
-    };
-    // anything that is not one of our own jumps (dragging or clicking the bar) is put back where it was
-    const onSeeking = () => {
-      if (!keep.current.skipOnly || allow.current) return;
-      if (Math.abs(v.currentTime - lastGood.current) > 2) v.currentTime = lastGood.current;
-    };
-    const onSeeked = () => { if (allow.current) { allow.current = false; lastGood.current = v.currentTime; } };
-    const onPaused = () => keep.current.onPause?.(info());
-    const onEnd = () => { keep.current.onPause?.(info()); keep.current.onEnded?.(); };
-    v.addEventListener('timeupdate', onTimeUpdate);
-    v.addEventListener('seeking', onSeeking);
-    v.addEventListener('seeked', onSeeked);
-    v.addEventListener('pause', onPaused);
-    v.addEventListener('ended', onEnd);
 
-    if (!/\.m3u8(\?|$)/i.test(url) || v.canPlayType('application/vnd.apple.mpegurl')) {
-      v.src = url;
-      v.addEventListener('loadeddata', ready, { once: true });
-      v.addEventListener('error', fail, { once: true });
-    } else {
-      import('hls.js').then(({ default: Hls }) => {
-        if (gone) return;
-        if (!Hls.isSupported()) return fail();
+    // the controls: Quality only when the stream really has more than one
+    const makePlayer = (Plyr, heights = [], onQuality) => {
+      const quality = heights.length > 1 ? { default: 0, options: [0, ...heights], forced: true, onChange: onQuality } : undefined;
+      player = new Plyr(v, {
+        controls: ['play-large', 'rewind', 'play', 'fast-forward', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings', 'fullscreen'],
+        settings: quality ? ['quality', 'speed'] : ['speed'],
+        seekTime: SKIP,
+        quality,
+        iconUrl: plyrIcons,
+        blankVideo: '',
+        speed: { selected: 1, options: [0.5, 0.75, 1, 1.25, 1.5, 2] },
+        i18n: { rewind: `Back ${SKIP} seconds`, fastForward: `Forward ${SKIP} seconds`, qualityLabel: { 0: 'Auto' }, quality: 'Quality' },
+        keyboard: { focused: true, global: false },
+        tooltips: { controls: true, seek: true },
+        clickToPlay: true,
+        invertTime: false,
+        fullscreen: { enabled: true, iosNative: true },
+      });
+    };
+
+    const isHls = /\.m3u8(\?|$)|\/bcdn_token=/i.test(url);
+    Promise.all([import('plyr'), isHls ? import('hls.js') : Promise.resolve(null)]).then(([{ default: Plyr }, hlsModule]) => {
+      if (gone) return;
+      const Hls = hlsModule?.default;
+      if (Hls && Hls.isSupported()) {
         hls = new Hls();
-        hls.on(Hls.Events.MANIFEST_PARSED, () => v.addEventListener('loadeddata', ready, { once: true }));
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (gone) return;
+          // the qualities on offer, best first
+          const heights = [...new Set(hls.levels.map((l) => l.height).filter(Boolean))].sort((a, b) => b - a);
+          makePlayer(Plyr, heights, (q) => { hls.currentLevel = q === 0 ? -1 : hls.levels.findIndex((l) => l.height === q); }); // -1 = automatic
+          v.addEventListener('loadeddata', ready, { once: true });
+        });
         hls.on(Hls.Events.ERROR, (_e, data) => data.fatal && fail());
         hls.loadSource(url);
         hls.attachMedia(v);
-      }).catch(fail);
-    }
+      } else {
+        // a plain file, or a browser that plays the stream itself
+        makePlayer(Plyr);
+        v.src = url;
+        v.addEventListener('loadeddata', ready, { once: true });
+        v.addEventListener('error', fail, { once: true });
+      }
+    }).catch(fail);
+
     return () => {
       gone = true;
-      v.removeEventListener('timeupdate', onTimeUpdate); v.removeEventListener('seeking', onSeeking); v.removeEventListener('seeked', onSeeked);
-      v.removeEventListener('pause', onPaused); v.removeEventListener('ended', onEnd);
-      if (hls) hls.destroy();
+      v.removeEventListener('timeupdate', onTimeUpdate); v.removeEventListener('pause', onPaused); v.removeEventListener('ended', onEnd);
+      try { hls?.destroy(); } catch { /* already gone */ }
+      try { player?.destroy(); } catch { /* already gone */ }
       v.pause(); v.removeAttribute('src'); v.load();
+      host.replaceChildren();
     };
-  }, [url, autoPlay]);
-
-  function skip(by) {
-    const v = videoRef.current;
-    if (!v || !v.duration) return;
-    let target = v.currentTime + by;
-    if (by > 0 && !keep.current.finished) target = Math.min(target, maxSeen.current + SKIP); // an unfinished lesson cannot be skipped through
-    target = Math.max(0, Math.min(target, v.duration - 0.5));
-    allow.current = true;
-    v.currentTime = target;
-    setTimeout(() => { allow.current = false; }, 1500); // safety: never leave the gate open
-  }
-
-  const onKeyDown = (e) => {
-    if (!skipOnly) return;
-    if (e.key === 'ArrowRight') { e.preventDefault(); skip(SKIP); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); skip(-SKIP); }
-  };
+  }, [url, poster, autoPlay]);
 
   return (
-    <div className="video-wrap" onKeyDown={onKeyDown}>
+    <div className="video-wrap">
       <div className="video-stage">
-        <video ref={videoRef} controls playsInline poster={poster || undefined} controlsList="nodownload noplaybackrate" disablePictureInPicture={skipOnly} />
+        <div className="video-host" ref={hostRef} />
         {state === 'loading' && <div className="video-msg">Loading the video…</div>}
         {state === 'error' && <div className="video-msg error">This video couldn’t be played right now. Please try again in a moment.</div>}
       </div>

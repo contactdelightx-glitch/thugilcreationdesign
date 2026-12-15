@@ -567,7 +567,7 @@ function Classroom({ courseId, user, onNavigate }) {
             <div className="learn-player">
               <VideoPlayer
                 key={lesson.id} url={lesson.url} poster={lesson.poster}
-                resumeAt={lesson.resume_seconds} furthest={lesson.furthest_seconds} finished={lesson.done} skipOnly
+                resumeAt={lesson.resume_seconds}
                 onTime={onTime} onPause={() => flush()}
                 onEnded={() => { if (next && !next.locked && lesson.done) select(current + 1); }}
               />
