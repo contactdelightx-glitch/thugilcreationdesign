@@ -49,6 +49,11 @@ function CertificateSample({ onView }) {
 function CertificateViewer({ onClose }) {
   const closeRef = useRef(null);
   useEffect(() => {
+    if (single && !started.current) { started.current = true; buy(packages[0]); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
     const prev = document.activeElement;
     closeRef.current?.focus();
     const onKey = (e) => e.key === 'Escape' && onClose();
@@ -98,35 +103,22 @@ function PreviewPlayer({ preview, title, onClose }) {
   );
 }
 
-// What each package includes (the price of each comes from the server with the course)
-const PACKAGE_TEXT = {
-  basic: { tagline: 'Learn at your own pace', cert: false, doubt: false, mentor: false },
-  standard: { tagline: 'Perfect for verified certification', cert: true, doubt: false, mentor: false },
-  pro: { tagline: 'For full instructor doubt support', cert: true, doubt: true, mentor: false, popular: true },
-  elite: { tagline: 'Ultimate 1-on-1 live mentoring', cert: true, doubt: true, mentor: true },
-};
-function packagesFor(c, priced) {
-  const months = c.duration_months > 0 ? `${c.duration_months} months access & updates` : 'Access & updates';
-  return priced.map((p) => {
-    const t = PACKAGE_TEXT[p.key];
-    return {
-      key: p.key, name: p.name, price: p.price, was: p.offer_percent ? p.price_before_offer : null, off: p.offer_percent, tagline: t.tagline, popular: t.popular,
-      features: [
-        { text: 'Full core video lectures', on: true },
-        { text: months, on: true },
-        { text: 'Verified professional certificate', on: t.cert },
-        { text: 'Priority doubt support', note: 'Text support by chat box', on: t.doubt },
-        { text: '1-on-1 live mentorship', note: 'Connected by scheduled call', on: t.mentor },
-      ],
-    };
-  });
+// The packages (price, tagline and checklist) all come from the server, as the admin set them
+function packagesFor(priced) {
+  return priced.map((p) => ({
+    key: p.key, name: p.name, price: p.price, was: p.offer_percent ? p.price_before_offer : null, off: p.offer_percent,
+    tagline: p.tagline, popular: p.is_popular,
+    features: (p.features || []).map((f) => ({ text: f.text, note: f.note, on: f.included !== false })),
+  }));
 }
 
 function PackagesModal({ course, priced, user, onNeedLogin, onSessionExpired, onEnrolled, onClose }) {
   const closeRef = useRef(null);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
-  const packages = packagesFor(course, priced);
+  const packages = packagesFor(priced);
+  const single = packages.length === 1; // one package: no choosing, straight to the payment
+  const started = useRef(false);
 
   async function buy(p) {
     if (!user) return onNeedLogin();
@@ -140,7 +132,7 @@ function PackagesModal({ course, priced, user, onNeedLogin, onSessionExpired, on
         name: 'ThugilCreation', description: `${course.title} · ${p.name} package`,
         prefill: { name: user.full_name || '', email: user.email || '', contact: user.phone || '' },
         theme: { color: '#751423' },
-        modal: { ondismiss: () => setBusy('') },
+        modal: { ondismiss: () => { setBusy(''); if (single) onClose(); } },
         handler: async (r) => {
           try {
             const done = await verifyCoursePayment(r);
@@ -161,6 +153,11 @@ function PackagesModal({ course, priced, user, onNeedLogin, onSessionExpired, on
   }
 
   useEffect(() => {
+    if (single && !started.current) { started.current = true; buy(packages[0]); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
     const prev = document.activeElement;
     closeRef.current?.focus();
     const onKey = (e) => e.key === 'Escape' && onClose();
@@ -169,6 +166,23 @@ function PackagesModal({ course, priced, user, onNeedLogin, onSessionExpired, on
     document.body.style.overflow = 'hidden';
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = overflow; prev?.focus?.(); };
   }, [onClose]);
+
+  if (single) {
+    // only one package: no choice to make, the payment opens by itself (a note shows only if it can't)
+    return (
+      <div className="modal-wrap">
+        <div className="sheet-backdrop" onClick={error ? onClose : undefined} />
+        <div className="modal pkg-modal pkg-single" role="dialog" aria-modal="true" aria-label="Payment">
+          {error ? (
+            <>
+              <p className="pkg-soon error" role="alert">{error}</p>
+              <button ref={closeRef} type="button" className="btn-solid" onClick={onClose}>Close</button>
+            </>
+          ) : <p className="pkg-opening">Opening the payment…</p>}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="modal-wrap">
@@ -188,11 +202,11 @@ function PackagesModal({ course, priced, user, onNeedLogin, onSessionExpired, on
                 <h3>{p.name}</h3>
                 {p.popular && <span className="pkg-badge"><HugeiconsIcon icon={SparklesIcon} size={13} strokeWidth={1.8} /> Most popular</span>}
               </div>
-              <div className="pkg-price"><strong>{money(p.price)}</strong>{p.was && <><s className="course-was">{money(p.was)}</s><em className="course-off">{Number(p.off)}% off</em></>}<small>Per course / user</small></div>
+              <div className="pkg-price"><strong>{money(p.price)}</strong>{p.was && <span className="pkg-was"><s>{money(p.was)}</s><em>{Number(p.off)}% off</em></span>}<small>Per course / user</small></div>
               <p className="pkg-tag">{p.tagline}</p>
               <ul className="pkg-features">
                 {p.features.map((x) => (
-                  <li key={x.text} className={x.on ? '' : 'off'}>
+                  <li key={x.text + x.on} className={x.on ? '' : 'off'}>
                     <span className="pkg-mark"><HugeiconsIcon icon={x.on ? Tick02Icon : Cancel01Icon} size={13} strokeWidth={2.2} /></span>
                     <span className="pkg-text">{x.text}{x.note && <small>{x.note}</small>}</span>
                   </li>
@@ -251,7 +265,7 @@ export default function CourseDetail({ id, onNavigate, user, onNeedLogin, onSess
   }
 
   const { course: c, learningPoints, sections, preview, packages: priced } = state.data;
-  const certExtra = c.certificate_with_price > c.price;
+  const certExtra = c.certificate_with_price != null;
   const desc = c.description || '';
   const long = desc.length > 420;
   const allOpen = sections.length > 0 && sections.every((_, i) => open[i]);

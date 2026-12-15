@@ -1132,3 +1132,13 @@ body:has(.dpk-section) { overflow-x: clip; } /* the row of packages runs to the 
 
 .course-was { margin-left: 8px; font-size: 14px; color: #8a8a8a; font-weight: 400; }
 .course-off { margin-left: 8px; font-size: 12px; font-style: normal; font-weight: 700; color: #fff; background: #8a1c2b; padding: 2px 6px; border-radius: 4px; }
+
+/* the old price and the "% off" tag sit side by side under the package price */
+.pkg-was { display: flex; align-items: center; gap: 8px; margin: 2px 0 4px; }
+.pkg-was s { font-size: 15px; opacity: 0.65; }
+.pkg-was em { font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; padding: 2px 8px; border-radius: 999px; background: var(--accent, #751423); color: #fff; }
+.pkg.popular .pkg-was em { background: #fef9f3; color: #751423; }
+.pkg-single { max-width: 420px; text-align: center; padding: 32px; }
+.pkg-opening { margin: 0; font-size: 16px; }
+.cd-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.cd-price .course-was, .cd-price .course-off { margin-left: 0; }
