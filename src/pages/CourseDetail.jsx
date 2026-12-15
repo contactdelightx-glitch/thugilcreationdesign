@@ -4,7 +4,8 @@ import {
   ArrowLeft01Icon, ArrowDown01Icon, PlayCircleIcon, Clock01Icon, LanguageSquareIcon, UserGroupIcon, StarIcon,
   CheckmarkCircle02Icon, Certificate01Icon, Calendar03Icon, Call02Icon, Book02Icon, ViewIcon, ArrowUpRight01Icon, Cancel01Icon, ArrowRight01Icon, Tick02Icon, SparklesIcon, PlayIcon, File02Icon, Shield01Icon, Share08Icon,
 } from '@hugeicons/core-free-icons';
-import { fetchCourse, fetchAccess, startCourseCheckout, verifyCoursePayment, loadRazorpay } from '../api';
+import { useTitle } from '../title';
+import { fetchCourse, fetchAccess, startCourseCheckout, verifyCoursePayment, loadRazorpay, LOGO_URL } from '../api';
 import VideoPlayer from '../components/VideoPlayer';
 
 const money = (n) => `₹${Number(n).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
@@ -129,7 +130,7 @@ function PackagesModal({ course, priced, user, onNeedLogin, onSessionExpired, on
       const session = await startCourseCheckout(course.id, p.key);
       const rzp = new window.Razorpay({
         key: session.keyId, amount: session.amount, currency: session.currency, order_id: session.orderId,
-        name: 'ThugilCreation', description: `${course.title} · ${p.name} package`,
+        name: 'ThugilCreation', image: LOGO_URL, description: `${course.title} · ${p.name} package`,
         prefill: { name: user.full_name || '', email: user.email || '', contact: user.phone || '' },
         theme: { color: '#751423' },
         modal: { ondismiss: () => { setBusy(''); if (single) onClose(); } },
@@ -229,6 +230,7 @@ function PackagesModal({ course, priced, user, onNeedLogin, onSessionExpired, on
 
 export default function CourseDetail({ id, onNavigate, user, onNeedLogin, onSessionExpired }) {
   const [state, setState] = useState({ loading: true, data: null, error: '' });
+  useTitle(state.data?.course?.title || 'Course'); // the tab shows the course's own name
   const [open, setOpen] = useState({ 0: true }); // which sections of the syllabus are open
   const [more, setMore] = useState(false); // the full description
   const [packagesOpen, setPackagesOpen] = useState(false);

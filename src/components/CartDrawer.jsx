@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Cancel01Icon, ShoppingCart01Icon } from '@hugeicons/core-free-icons';
-import { startCheckout, verifyPayment, loadRazorpay } from '../api';
+import { startCheckout, verifyPayment, loadRazorpay, LOGO_URL } from '../api';
 
 const money = (n) => `₹${Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 
@@ -38,6 +38,7 @@ export default function CartDrawer({ items, cart, user, onPaid, onNeedLogin, onS
         currency: session.currency,
         order_id: session.orderId,
         name: 'ThugilCreation',
+        image: LOGO_URL,
         description: `${items.length} ${items.length === 1 ? 'design' : 'designs'}`,
         prefill: { name: user.full_name || '', email: user.email || '', contact: user.phone || '' },
         theme: { color: '#751423' },

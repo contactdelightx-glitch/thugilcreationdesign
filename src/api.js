@@ -96,6 +96,9 @@ export const verifyPayment = (payment) => request('/api/store/checkout/verify', 
 
 // Razorpay's own checkout window; loaded only when someone pays
 let razorpayLoading;
+// the logo Razorpay shows on its payment window (it needs a full web address)
+export const LOGO_URL = `${window.location.origin}/logo.png`;
+
 export function loadRazorpay() {
   if (window.Razorpay) return Promise.resolve();
   razorpayLoading ||= new Promise((resolve, reject) => {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ImageUploadIcon, Cancel01Icon, CheckmarkCircle02Icon, Call02Icon, Mail01Icon, UserIcon, ArrowLeft01Icon, ArrowRight01Icon, Clock01Icon, Calendar03Icon, Task01Icon } from '@hugeicons/core-free-icons';
-import { sendDesignRequest, fetchDesignPackages, fetchDesignSubscription, startPackageCheckout, verifyPackagePayment, fetchMyDesignWorks, downloadWorkFile, loadRazorpay } from '../api';
+import { sendDesignRequest, fetchDesignPackages, fetchDesignSubscription, startPackageCheckout, verifyPackagePayment, fetchMyDesignWorks, downloadWorkFile, loadRazorpay, LOGO_URL } from '../api';
 
 const MAX_FILES = 2;
 const MAX_MB = 5;
@@ -293,7 +293,7 @@ export default function Contact({ user, onLogin, onSessionExpired }) {
       await loadRazorpay();
       const rzp = new window.Razorpay({
         key: session.keyId, amount: session.amount, currency: session.currency, order_id: session.orderId,
-        name: 'ThugilCreation', description: `${p.name} package`,
+        name: 'ThugilCreation', image: LOGO_URL, description: `${p.name} package`,
         prefill: { name: user.full_name || '', email: user.email || '', contact: user.phone || '' },
         theme: { color: '#751423' },
         modal: { ondismiss: () => setBusyId(null) },
