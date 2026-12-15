@@ -62,12 +62,13 @@ export default function App() {
 
   const navigate = (p, cat) => { window.location.hash = cat ? `${p}/${cat}` : p; window.scrollTo({ top: 0 }); };
 
+  // the main route is an empty page with only the maintenance message: no menu, no footer
+  if (page === 'Home') return <Maintenance />;
+
   return (
     <>
       <Navbar active={page === 'Enrolled' || page === 'Learn' ? 'Courses' : page} onNavigate={navigate} cartCount={items.length} onOpenCart={() => setCartOpen(true)} user={user} onLoginClick={() => setLoginAsk({})} onLogout={doLogout} onMyLearning={() => navigate('Learn')} onPurchases={() => navigate('Purchases')} />
-      {page === 'Home' ? (
-        <Maintenance />
-      ) : page === 'Main' ? (
+      {page === 'Main' ? (
         <Home onNavigate={navigate} />
       ) : page === 'Purchases' ? (
         <Purchases user={user} onNavigate={navigate} onLogin={() => setLoginAsk({})} />

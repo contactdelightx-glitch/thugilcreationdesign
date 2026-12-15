@@ -1116,5 +1116,5 @@ body:has(.dpk-section) { overflow-x: clip; } /* the row of packages runs to the 
 .u-files { grid-column: 1 / -1; }
 
 /* main route: the maintenance message, in the middle of the page */
-.maintenance { min-height: 70vh; display: grid; place-items: center; padding: 24px 16px; text-align: center; }
+.maintenance { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; text-align: center; }
 .maintenance h1 { margin: 0; font-size: clamp(26px, 4vw, 44px); font-weight: 600; color: #751423; line-height: 1.25; }
