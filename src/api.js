@@ -35,7 +35,7 @@ export function downloadFreeDesign(id) {
 
 // The design pictures are big BMP files far away; the server makes a small, cached JPEG of each (width 240, 480, 800 or 1200).
 // If that can't be loaded, the picture's own address is used instead (see <Pic>).
-export const thumb = (url, w = 480) => (url && /^https:\/\/[^/]*\.amazonaws\.com\/images(%2F|\/)/i.test(url) ? `${API}/api/store/thumb.jpg?u=${encodeURIComponent(url)}&w=${w}` : url);
+export const thumb = (url, w = 480) => (url && /^https:\/\/[^/]*\.(amazonaws\.com|cloudfront\.net)\/images(%2F|\/)/i.test(url) ? `${API}/api/store/thumb.jpg?u=${encodeURIComponent(url)}&w=${w}` : url);
 export const onPicError = (url) => (e) => { if (url && e.currentTarget.src !== url) e.currentTarget.src = url; };
 
 export const fetchStyles = () => request('/api/store/categories');
