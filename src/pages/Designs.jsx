@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Search01Icon, ArrowRight01Icon, ShoppingCart01Icon, Tick02Icon, Download04Icon } from '@hugeicons/core-free-icons';
-import { fetchDesigns, fetchStyles, freeDownloadUrl, downloadFreeDesign } from '../api';
+import { fetchDesigns, fetchStyles, freeDownloadUrl, downloadFreeDesign, thumb, onPicError } from '../api';
 import DesignSheet, { STYLE_NAME, specTags } from '../components/DesignSheet';
 
 const LIMIT = 12;
@@ -16,7 +16,7 @@ function DesignCard({ d, showStyle, inCart, onView, onAdd }) {
   return (
     <article className="design-card">
       <div className="design-img">
-        <img src={d.image_url} alt={d.name || 'Free design'} loading="lazy" referrerPolicy="no-referrer" />
+        <img src={thumb(d.image_url, 480)} onError={onPicError(d.image_url)} alt={d.name || 'Free design'} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
         {d.label && <span className={`design-tag ${d.label}`}>{LABEL[d.label]}</span>}
       </div>
       <div className="design-info">

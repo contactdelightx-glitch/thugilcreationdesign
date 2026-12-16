@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Cancel01Icon, ShoppingCart01Icon, Tick02Icon, Download04Icon } from '@hugeicons/core-free-icons';
-import { freeDownloadUrl, downloadFreeDesign } from '../api';
+import { freeDownloadUrl, downloadFreeDesign, thumb, onPicError } from '../api';
 
 const money = (n) => `₹${Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 const tidy = (v) => String(v).toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
@@ -73,14 +73,14 @@ export default function DesignSheet({ design: d, inCart, onAdd, onRemove, onClos
 
         <div className="detail-media">
           <div className="sheet-img">
-            <img src={(d.images && d.images[shown]) || d.image_url} alt={d.name || 'Free design'} referrerPolicy="no-referrer" />
+            <img src={thumb((d.images && d.images[shown]) || d.image_url, 800)} onError={onPicError((d.images && d.images[shown]) || d.image_url)} alt={d.name || 'Free design'} decoding="async" referrerPolicy="no-referrer" />
             {d.label && <span className={`design-tag ${d.label}`}>{LABEL[d.label]}</span>}
           </div>
           {d.images && d.images.length > 1 && (
             <div className="thumbs" aria-label="Pictures of this design">
               {d.images.map((src, i) => (
                 <button key={src} type="button" className={i === shown ? 'on' : ''} onClick={() => setShown(i)} aria-label={`Picture ${i + 1} of ${d.images.length}`}>
-                  <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                  <img src={thumb(src, 240)} onError={onPicError(src)} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
                 </button>
               ))}
             </div>

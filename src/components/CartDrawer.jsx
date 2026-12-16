@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Cancel01Icon, ShoppingCart01Icon } from '@hugeicons/core-free-icons';
-import { startCheckout, verifyPayment, loadRazorpay, LOGO_URL } from '../api';
+import { startCheckout, verifyPayment, loadRazorpay, LOGO_URL, thumb, onPicError } from '../api';
 
 const money = (n) => `₹${Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 
@@ -87,7 +87,7 @@ export default function CartDrawer({ items, cart, user, onPaid, onNeedLogin, onS
                 const onSale = i.listing_rate !== undefined && Number(i.listing_rate) > Number(i.final_price) && !free;
                 return (
                   <li key={`${i.category}-${i.id}`}>
-                    <img src={i.image_url} alt="" referrerPolicy="no-referrer" />
+                    <img src={thumb(i.image_url, 240)} onError={onPicError(i.image_url)} alt="" referrerPolicy="no-referrer" />
                     <div className="cart-main">
                       <div className="cart-row">
                         <strong>{i.name || 'Free design'}</strong>
