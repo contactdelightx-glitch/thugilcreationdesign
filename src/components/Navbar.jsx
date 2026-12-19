@@ -5,7 +5,7 @@ import { ShoppingCart01Icon, Menu01Icon, Cancel01Icon, Home01Icon, Shirt01Icon, 
 const ICONS = { Home: Home01Icon, Designs: Shirt01Icon, Courses: Book02Icon, Contact: CustomerSupportIcon };
 const LABELS = { Contact: 'Contact Designer' }; // what the link says, when it differs from the page name
 export const NAV_ITEMS = Object.keys(ICONS); // the links shown in the bar
-const HIDDEN = ['Courses', 'Contact']; // pages that still open from their address but are left out of the top bar for now
+const HIDDEN = ['Contact']; // pages that still open from their address but are left out of the top bar for now
 const SHOWN = NAV_ITEMS.filter((i) => !HIDDEN.includes(i));
 export const ROUTES = [...NAV_ITEMS, 'Purchases']; // pages the address can open (Purchases lives in the profile menu)
 
