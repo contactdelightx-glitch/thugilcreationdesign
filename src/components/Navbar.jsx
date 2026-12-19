@@ -52,6 +52,9 @@ export default function Navbar({ active, onNavigate, cartCount, onOpenCart, user
                     <strong>{user.full_name || 'Your account'}</strong>
                     <small>{user.email}</small>
                   </div>
+                  <button type="button" role="menuitem" className="account-item" onClick={() => { setAccountOpen(false); onMyLearning(); }}>
+                    <HugeiconsIcon icon={Book02Icon} size={18} strokeWidth={1.5} /> My courses
+                  </button>
                   <button type="button" role="menuitem" className="account-item" onClick={() => { setAccountOpen(false); onPurchases(); }}>
                     <HugeiconsIcon icon={ShoppingBag01Icon} size={18} strokeWidth={1.5} /> Purchases
                   </button>

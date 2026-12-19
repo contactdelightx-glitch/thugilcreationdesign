@@ -56,7 +56,7 @@ export default function App() {
   }
   function doLogout() { setToken(null); setUser(null); setCartOpen(false); }
   const { page, category } = route;
-  const PAGE_TITLE = { Designs: 'Designs', Courses: 'Courses', Contact: 'Contact Designer', Terms: 'Terms & Conditions', Purchases: 'My purchases', Learn: 'My learning', Enrolled: 'You are enrolled', Success: 'Order placed' };
+  const PAGE_TITLE = { Designs: 'Designs', Courses: 'Courses', Contact: 'Contact Designer', Terms: 'Terms & Conditions', Purchases: 'My purchases', Learn: 'My courses', Enrolled: 'You are enrolled', Success: 'Order placed' };
   const style = page === 'Designs' && category && category !== 'all' ? STYLE_NAME[category] : null;
   useTitle(style ? `${style} designs` : PAGE_TITLE[page] || '');
   const [items, setItems] = useState(() => { try { return JSON.parse(localStorage.getItem('thugil-cart')) || []; } catch { return []; } });

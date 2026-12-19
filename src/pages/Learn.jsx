@@ -21,7 +21,7 @@ function MyCourses({ user, onNavigate, onLogin }) {
   const { loading, items, error } = state;
   return (
     <main className="purch-wrap">
-      <h1 className="purch-title">My learning</h1>
+      <h1 className="purch-title">My courses</h1>
       {error === 'login' && <div className="designs-msg"><p>Log in to see your courses.</p><button type="button" className="btn-solid purch-btn" onClick={onLogin}>Log in</button></div>}
       {error && error !== 'login' && <p className="designs-msg error">Couldn’t load your courses ({error}).</p>}
       {!loading && !error && items.length === 0 && <div className="designs-msg"><p>You haven’t enrolled in a course yet.</p><button type="button" className="btn-solid purch-btn" onClick={() => onNavigate('Courses')}>Browse courses</button></div>}
@@ -548,7 +548,7 @@ function Classroom({ courseId, user, onNavigate }) {
     <main className="learn-wrap">
       <div className="learn-head">
         <div className="cd-inner">
-          <button type="button" className="back-link" onClick={() => onNavigate('Learn')}><HugeiconsIcon icon={ArrowLeft01Icon} size={18} strokeWidth={1.6} /> My learning</button>
+          <button type="button" className="back-link" onClick={() => onNavigate('Learn')}><HugeiconsIcon icon={ArrowLeft01Icon} size={18} strokeWidth={1.6} /> My courses</button>
           <h1>{course.title}</h1>
           <div className="course-progress" role="group" aria-label="Course progress">
             <div className="cp-top">

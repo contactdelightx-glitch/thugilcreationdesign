@@ -109,7 +109,7 @@ export default function VideoPlayer({ url, poster, autoPlay = true, resumeAt = 0
     <div className="video-wrap">
       <div className="video-stage">
         <div className="video-host" ref={hostRef} />
-        {state === 'loading' && <div className="video-msg">Loading the video…</div>}
+        {state === 'loading' && <div className="video-msg" role="status" aria-label="Loading the video"><span className="video-spinner" aria-hidden="true" /></div>}
         {state === 'error' && <div className="video-msg error">This video couldn’t be played right now. Please try again in a moment.</div>}
       </div>
     </div>

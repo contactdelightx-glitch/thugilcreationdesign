@@ -18,7 +18,7 @@ const clock = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '
 const generic = (name) => !name || /^instructor$/i.test(name.trim());
 const when = (iso) => new Date(iso).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
 const PHONE = '+91 8838008499';
-const SAMPLE_CERTIFICATE = 'https://academy.thugilcreation.com/assets/TCC%20SAMPLE-BH39TftE.pdf';
+const SAMPLE_CERTIFICATE = '/sample-certificate.png'; // a picture on this site, so it opens right here on every screen
 
 function Stars({ value }) {
   return (
@@ -28,11 +28,8 @@ function Stars({ value }) {
   );
 }
 
-// the sample certificate: a big viewer on larger screens, a new tab on phones (phones show embedded PDFs badly)
-function openCertificate(setOpen) {
-  if (window.innerWidth <= 720) window.open(SAMPLE_CERTIFICATE, '_blank', 'noopener,noreferrer');
-  else setOpen(true);
-}
+// the sample certificate opens in a viewer on this same page
+function openCertificate(setOpen) { setOpen(true); }
 
 function CertificateSample({ onView }) {
   return (
@@ -50,11 +47,6 @@ function CertificateSample({ onView }) {
 function CertificateViewer({ onClose }) {
   const closeRef = useRef(null);
   useEffect(() => {
-    if (single && !started.current) { started.current = true; buy(packages[0]); }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
     const prev = document.activeElement;
     closeRef.current?.focus();
     const onKey = (e) => e.key === 'Escape' && onClose();
@@ -69,10 +61,9 @@ function CertificateViewer({ onClose }) {
       <div className="modal pdf-modal" role="dialog" aria-modal="true" aria-label="Sample certificate">
         <header className="pdf-head">
           <strong>Sample certificate</strong>
-          <a className="pdf-newtab" href={SAMPLE_CERTIFICATE} target="_blank" rel="noopener noreferrer">Open in new tab <HugeiconsIcon icon={ArrowUpRight01Icon} size={16} strokeWidth={1.8} /></a>
           <button ref={closeRef} type="button" className="icon-close" aria-label="Close" onClick={onClose}><HugeiconsIcon icon={Cancel01Icon} size={20} strokeWidth={1.5} /></button>
         </header>
-        <iframe className="pdf-frame" title="Sample certificate" src={`${SAMPLE_CERTIFICATE}#toolbar=0&navpanes=0`} />
+        <div className="cert-view"><img src={SAMPLE_CERTIFICATE} alt="Sample certificate of completion" /></div>
       </div>
     </div>
   );

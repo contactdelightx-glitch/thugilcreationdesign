@@ -360,7 +360,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--highlight); out
 .section-head.left .eyebrow { margin-bottom: 4px; }
 .section-head.left h2 { margin: 0; font-size: clamp(28px, 3.6vw, 38px); }
 .count-note { padding: 5px 14px; background: var(--gray); font-size: 14px; font-weight: 500; border-radius: 999px; }
-.course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 24px; align-items: start; }
+.course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 24px; align-items: stretch; }
 .course-card { display: flex; flex-direction: column; background: var(--white); border: 1px solid var(--gray-hover); border-radius: 10px; overflow: hidden; transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease); }
 .course-card:hover { box-shadow: 0 14px 32px rgba(117, 20, 35, 0.14); transform: translateY(-3px); }
 .course-thumb { position: relative; aspect-ratio: 16 / 10; background: var(--gray-hover); overflow: hidden; border-radius: 0; }
@@ -1163,3 +1163,13 @@ body:has(.dpk-section) { overflow-x: clip; } /* the row of packages runs to the 
 html, body { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 input, textarea, select, [contenteditable="true"] { -webkit-touch-callout: default; -webkit-user-select: text; user-select: text; }
 img, video { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: none; }
+
+/* the sample certificate viewer */
+.modal.pdf-modal { width: min(980px, 100%); height: auto; max-height: 94vh; }
+.cert-view { padding: 16px; overflow: auto; background: #f5ede2; display: grid; place-items: center; }
+.cert-view img { display: block; width: 100%; height: auto; max-height: calc(94vh - 90px); object-fit: contain; box-shadow: 0 8px 24px rgba(30, 6, 10, 0.18); }
+
+/* the spinner shown while a video loads */
+@keyframes video-spin { to { transform: rotate(360deg); } }
+.video-spinner { width: 52px; height: 52px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, 0.28); border-top-color: var(--white); animation: video-spin 0.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .video-spinner { animation-duration: 2.4s; } }
