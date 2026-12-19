@@ -16,7 +16,7 @@ function DesignCard({ d, showStyle, inCart, onView, onAdd }) {
   return (
     <article className="design-card">
       <div className="design-img">
-        <img src={thumb(d.image_url, 480)} onError={onPicError(d.image_url)} alt={d.name || 'Free design'} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+        <img src={thumb(d.image_url, 480)} onError={onPicError(d.image_url)} alt={d.name || 'Free design'} loading="lazy" decoding="async" referrerPolicy="origin" />
         {d.label && <span className={`design-tag ${d.label}`}>{LABEL[d.label]}</span>}
       </div>
       <div className="design-info">

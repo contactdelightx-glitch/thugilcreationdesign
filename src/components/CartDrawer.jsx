@@ -87,7 +87,7 @@ export default function CartDrawer({ items, cart, user, onPaid, onNeedLogin, onS
                 const onSale = i.listing_rate !== undefined && Number(i.listing_rate) > Number(i.final_price) && !free;
                 return (
                   <li key={`${i.category}-${i.id}`}>
-                    <img src={thumb(i.image_url, 240)} onError={onPicError(i.image_url)} alt="" referrerPolicy="no-referrer" />
+                    <img src={thumb(i.image_url, 240)} onError={onPicError(i.image_url)} alt="" referrerPolicy="origin" />
                     <div className="cart-main">
                       <div className="cart-row">
                         <strong>{i.name || 'Free design'}</strong>

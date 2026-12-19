@@ -12,7 +12,7 @@ function Thumb({ course }) {
   return (
     <div className="course-thumb">
       {!broken ? (
-        <img src={course.thumbnail_url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
+        <img src={course.thumbnail_url} alt="" loading="lazy" referrerPolicy="origin" onError={() => setBroken(true)} />
       ) : (
         <div className="course-thumb-fallback"><HugeiconsIcon icon={Book02Icon} size={44} strokeWidth={1.2} /></div>
       )}

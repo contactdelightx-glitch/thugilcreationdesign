@@ -43,7 +43,7 @@ export default function ReviewModal({ item, onSaved, onClose }) {
       <form className="modal review-modal" role="dialog" aria-modal="true" aria-labelledby="review-title" onSubmit={submit}>
         <button type="button" className="icon-close modal-x" aria-label="Close" onClick={onClose}><HugeiconsIcon icon={Cancel01Icon} size={20} strokeWidth={1.5} /></button>
         <div className="review-head">
-          <img src={item.image_url} alt="" referrerPolicy="no-referrer" />
+          <img src={item.image_url} alt="" referrerPolicy="origin" />
           <div>
             <h2 id="review-title">{item.my_rating ? 'Edit your review' : 'Write a review'}</h2>
             <p>{item.name}</p>

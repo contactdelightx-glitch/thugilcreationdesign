@@ -5,6 +5,8 @@ import { ShoppingCart01Icon, Menu01Icon, Cancel01Icon, Home01Icon, Shirt01Icon, 
 const ICONS = { Home: Home01Icon, Designs: Shirt01Icon, Courses: Book02Icon, Contact: CustomerSupportIcon };
 const LABELS = { Contact: 'Contact Designer' }; // what the link says, when it differs from the page name
 export const NAV_ITEMS = Object.keys(ICONS); // the links shown in the bar
+const HIDDEN = ['Courses', 'Contact']; // pages that still open from their address but are left out of the top bar for now
+const SHOWN = NAV_ITEMS.filter((i) => !HIDDEN.includes(i));
 export const ROUTES = [...NAV_ITEMS, 'Purchases']; // pages the address can open (Purchases lives in the profile menu)
 
 export default function Navbar({ active, onNavigate, cartCount, onOpenCart, user, onLoginClick, onLogout, onMyLearning, onPurchases }) {
@@ -28,7 +30,7 @@ export default function Navbar({ active, onNavigate, cartCount, onOpenCart, user
         <a className="brand" href="#Home" onClick={(e) => { e.preventDefault(); go('Home'); }}>ThugilCreation</a>
 
         <nav className={`nav-links${open ? ' open' : ''}`} aria-label="Main">
-          {NAV_ITEMS.map((item) => (
+          {SHOWN.map((item) => (
             <a key={item} href={`#${item}`} className={active === item ? 'active' : ''} aria-current={active === item ? 'page' : undefined} onClick={(e) => { e.preventDefault(); go(item); }}>
               <HugeiconsIcon icon={ICONS[item]} size={18} strokeWidth={1.5} />
               {LABELS[item] || item}
@@ -50,9 +52,6 @@ export default function Navbar({ active, onNavigate, cartCount, onOpenCart, user
                     <strong>{user.full_name || 'Your account'}</strong>
                     <small>{user.email}</small>
                   </div>
-                  <button type="button" role="menuitem" className="account-item" onClick={() => { setAccountOpen(false); onMyLearning(); }}>
-                    <HugeiconsIcon icon={Book02Icon} size={18} strokeWidth={1.5} /> My learning
-                  </button>
                   <button type="button" role="menuitem" className="account-item" onClick={() => { setAccountOpen(false); onPurchases(); }}>
                     <HugeiconsIcon icon={ShoppingBag01Icon} size={18} strokeWidth={1.5} /> Purchases
                   </button>

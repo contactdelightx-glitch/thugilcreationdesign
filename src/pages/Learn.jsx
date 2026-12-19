@@ -29,7 +29,7 @@ function MyCourses({ user, onNavigate, onLogin }) {
         {items.map((c) => (
           <article key={c.course_id} className="course-card">
             <div className="course-thumb">
-              {c.thumbnail_url ? <img src={c.thumbnail_url} alt="" referrerPolicy="no-referrer" /> : <div className="course-thumb-fallback"><HugeiconsIcon icon={Book02Icon} size={44} strokeWidth={1.2} /></div>}
+              {c.thumbnail_url ? <img src={c.thumbnail_url} alt="" referrerPolicy="origin" /> : <div className="course-thumb-fallback"><HugeiconsIcon icon={Book02Icon} size={44} strokeWidth={1.2} /></div>}
             </div>
             <div className="course-body">
               <h3>{c.title}</h3>

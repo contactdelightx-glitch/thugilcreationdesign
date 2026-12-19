@@ -33,10 +33,10 @@ export function downloadFreeDesign(id) {
   a.remove();
 }
 
-// The design pictures are big BMP files far away; the server makes a small, cached JPEG of each (width 240, 480, 800 or 1200).
-// If that can't be loaded, the picture's own address is used instead (see <Pic>).
-export const thumb = (url, w = 480) => (url && /^https:\/\/[^/]*\.(amazonaws\.com|cloudfront\.net)\/images(%2F|\/)/i.test(url) ? `${API}/api/store/thumb.jpg?u=${encodeURIComponent(url)}&w=${w}` : url);
-export const onPicError = (url) => (e) => { if (url && e.currentTarget.src !== url) e.currentTarget.src = url; };
+// Pictures are always loaded straight from their original address (no small copies). These two are kept so the pages that
+// call them need no change.
+export const thumb = (url) => url;
+export const onPicError = () => undefined;
 
 export const fetchStyles = () => request('/api/store/categories');
 
@@ -52,6 +52,9 @@ export const fetchCourse = (id) => request(`/api/store/courses/${encodeURICompon
 export const fetchCourseSummary = () => request('/api/store/courses/summary');
 
 export const login = (email, password) => request('/api/auth/login', { method: 'POST', body: { email, password } });
+export const registerAccount = (body) => request('/api/auth/register', { method: 'POST', body });
+export const forgotPassword = (email) => request('/api/auth/forgot', { method: 'POST', body: { email } });
+export const resetPassword = (token, password) => request('/api/auth/reset', { method: 'POST', body: { token, password } });
 export const fetchMe = () => request('/api/auth/me', { auth: true });
 export const startCheckout = (items) => request('/api/store/checkout', { method: 'POST', auth: true, body: { items: items.map((i) => ({ category: i.category, id: i.id })) } });
 export const fetchOrder = (id) => request(`/api/store/orders/${encodeURIComponent(id)}`, { auth: true });
@@ -102,7 +105,9 @@ export const verifyPayment = (payment) => request('/api/store/checkout/verify', 
 // Razorpay's own checkout window; loaded only when someone pays
 let razorpayLoading;
 // the logo Razorpay shows on its payment window (it needs a full web address)
-export const LOGO_URL = `${window.location.origin}/logo.png`;
+export const LOGO_URL = window.location.protocol === 'https:'
+  ? `${window.location.origin}/logo.png`
+  : 'https://thugilcreation.com/logo.png';
 
 export function loadRazorpay() {
   if (window.Razorpay) return Promise.resolve();

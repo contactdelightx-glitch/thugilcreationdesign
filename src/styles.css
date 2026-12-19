@@ -1115,9 +1115,6 @@ body:has(.dpk-section) { overflow-x: clip; } /* the row of packages runs to the 
 .u-file strong { font-weight: 700; }
 .u-files { grid-column: 1 / -1; }
 
-/* main route: the maintenance message, in the middle of the page */
-.maintenance { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; text-align: center; }
-.maintenance h1 { margin: 0; font-size: clamp(26px, 4vw, 44px); font-weight: 600; color: #751423; line-height: 1.25; }
 
 /* video controls (Plyr): maroon, with the quality menu and the back / forward buttons */
 .video-wrap { --plyr-color-main: #751423; --plyr-video-control-color: #fff; --plyr-menu-radius: 10px; --plyr-font-family: inherit; --plyr-tooltip-radius: 6px; }
@@ -1142,3 +1139,8 @@ body:has(.dpk-section) { overflow-x: clip; } /* the row of packages runs to the 
 .pkg-opening { margin: 0; font-size: 16px; }
 .cd-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
 .cd-price .course-was, .cd-price .course-off { margin-left: 0; }
+
+/* forgot / reset password */
+.link-btn { border: 0; background: transparent; padding: 0; font: inherit; font-size: 14.5px; font-weight: 500; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.forgot-link { align-self: flex-end; margin-top: -6px; }
+.form-ok { margin: 0; padding: 10px 12px; background: #eef7ee; border-left: 3px solid #2f7d32; font-size: 14px; font-weight: 500; color: #2f6b32; line-height: 1.45; }

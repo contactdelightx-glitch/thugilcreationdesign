@@ -73,14 +73,14 @@ export default function DesignSheet({ design: d, inCart, onAdd, onRemove, onClos
 
         <div className="detail-media">
           <div className="sheet-img">
-            <img src={thumb((d.images && d.images[shown]) || d.image_url, 800)} onError={onPicError((d.images && d.images[shown]) || d.image_url)} alt={d.name || 'Free design'} decoding="async" referrerPolicy="no-referrer" />
+            <img src={thumb((d.images && d.images[shown]) || d.image_url, 800)} onError={onPicError((d.images && d.images[shown]) || d.image_url)} alt={d.name || 'Free design'} decoding="async" referrerPolicy="origin" />
             {d.label && <span className={`design-tag ${d.label}`}>{LABEL[d.label]}</span>}
           </div>
           {d.images && d.images.length > 1 && (
             <div className="thumbs" aria-label="Pictures of this design">
               {d.images.map((src, i) => (
                 <button key={src} type="button" className={i === shown ? 'on' : ''} onClick={() => setShown(i)} aria-label={`Picture ${i + 1} of ${d.images.length}`}>
-                  <img src={thumb(src, 240)} onError={onPicError(src)} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+                  <img src={thumb(src, 240)} onError={onPicError(src)} alt="" loading="lazy" decoding="async" referrerPolicy="origin" />
                 </button>
               ))}
             </div>

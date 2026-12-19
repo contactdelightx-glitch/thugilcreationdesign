@@ -347,7 +347,7 @@ export default function CourseDetail({ id, onNavigate, user, onNeedLogin, onSess
           <div className="cd-buy-card">
             <button type="button" className="cd-preview" onClick={() => (preview ? setPlaying(true) : document.getElementById('content-h')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))} aria-label={preview ? 'Play the course preview video' : 'Preview this course: see what is inside'}>
               {c.thumbnail_url && !thumbBroken
-                ? <img src={c.thumbnail_url} alt="" referrerPolicy="no-referrer" onError={() => setThumbBroken(true)} />
+                ? <img src={c.thumbnail_url} alt="" referrerPolicy="origin" onError={() => setThumbBroken(true)} />
                 : <span className="course-thumb-fallback"><HugeiconsIcon icon={Book02Icon} size={44} strokeWidth={1.2} /></span>}
               <span className="cd-preview-shade" />
               <span className="cd-play"><HugeiconsIcon icon={PlayIcon} size={30} strokeWidth={1.5} /></span>

@@ -6,8 +6,8 @@ export default function SareeDesign() {
     <section className="craft-section" aria-labelledby="craft-title">
       <div className="craft-inner">
         <div className="craft-media" aria-hidden="true">
-          <img className="craft-img main" src={IMG_MAIN} alt="" loading="lazy" referrerPolicy="no-referrer" />
-          <img className="craft-img side" src={IMG_SIDE} alt="" loading="lazy" referrerPolicy="no-referrer" />
+          <img className="craft-img main" src={IMG_MAIN} alt="" loading="lazy" referrerPolicy="origin" />
+          <img className="craft-img side" src={IMG_SIDE} alt="" loading="lazy" referrerPolicy="origin" />
         </div>
 
         <div className="craft-body">

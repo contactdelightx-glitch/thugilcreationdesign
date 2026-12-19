@@ -20,7 +20,7 @@ function Item({ d: initial }) {
   }
   return (
     <article className="own">
-      <div className="own-img"><img src={d.image_url} alt={d.name} loading="lazy" referrerPolicy="no-referrer" /></div>
+      <div className="own-img"><img src={d.image_url} alt={d.name} loading="lazy" referrerPolicy="origin" /></div>
       <div className="own-bar">
         <p className="own-meta"><span>Order #{d.order_id}</span><span>{day(d.purchased_at)}</span></p>
         <button type="button" className="own-review" onClick={() => setReviewing(true)}>

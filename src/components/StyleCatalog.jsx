@@ -31,7 +31,7 @@ export default function StyleCatalog({ onNavigate }) {
           <li key={s.key}>
             <button type="button" className="style-card" onClick={() => onNavigate('Designs', s.key)}>
               <span className="style-img">
-                <img src={s.image} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                <img src={s.image} alt="" loading="lazy" referrerPolicy="origin" />
               </span>
               <span className="style-info">
                 <span className="style-text">

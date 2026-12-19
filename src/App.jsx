@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import Navbar, { ROUTES } from './components/Navbar';
 import Home from './pages/Home';
-import Maintenance from './pages/Maintenance';
 import Footer from './components/Footer';
 import Designs from './pages/Designs';
 import Courses from './pages/Courses';
@@ -13,14 +12,15 @@ import Terms from './pages/Terms';
 import Contact from './pages/Contact';
 import CartDrawer from './components/CartDrawer';
 import LoginModal from './components/LoginModal';
-import { login, fetchMe, getToken, setToken, fetchPrices } from './api';
+import ResetModal from './components/ResetModal';
+import { login, registerAccount, resetPassword, fetchMe, getToken, setToken, fetchPrices } from './api';
 import { STYLE_NAME, specTags } from './components/DesignSheet';
 import { useTitle } from './title';
 
 // "#Designs/butta" -> { page: 'Designs', category: 'butta' }
 const fromHash = () => {
   const [h, category] = window.location.hash.slice(1).split('/');
-  return { page: ROUTES.includes(h) || h === 'Terms' || h === 'Main' || h === 'Success' || h === 'Enrolled' || h === 'Learn' ? h : 'Home', category: category || null };
+  return { page: ROUTES.includes(h) || h === 'Terms' || h === 'Main' || h === 'Success' || h === 'Enrolled' || h === 'Learn' || h === 'Reset' ? h : 'Home', category: category || null };
 };
 
 export default function App() {
@@ -40,6 +40,19 @@ export default function App() {
     setUser(r.user);
     if (loginAsk?.thenOpenCart) setCartOpen(true);
     setLoginAsk(null);
+  }
+  async function doRegister(body) {
+    const r = await registerAccount(body);
+    setToken(r.token);
+    setUser(r.user);
+    if (loginAsk?.thenOpenCart) setCartOpen(true);
+    setLoginAsk(null);
+  }
+  async function doReset(password) {
+    const r = await resetPassword(category, password);
+    setToken(r.token);
+    setUser(r.user);
+    window.location.hash = 'Home';
   }
   function doLogout() { setToken(null); setUser(null); setCartOpen(false); }
   const { page, category } = route;
@@ -87,13 +100,10 @@ export default function App() {
 
   const navigate = (p, cat) => { window.location.hash = cat ? `${p}/${cat}` : p; window.scrollTo({ top: 0 }); };
 
-  // the main route is an empty page with only the maintenance message: no menu, no footer
-  if (page === 'Home') return <Maintenance />;
-
   return (
     <>
       <Navbar active={page === 'Enrolled' || page === 'Learn' ? 'Courses' : page} onNavigate={navigate} cartCount={items.length} onOpenCart={() => setCartOpen(true)} user={user} onLoginClick={() => setLoginAsk({})} onLogout={doLogout} onMyLearning={() => navigate('Learn')} onPurchases={() => navigate('Purchases')} />
-      {page === 'Main' ? (
+      {page === 'Home' || page === 'Main' || page === 'Reset' ? (
         <Home onNavigate={navigate} />
       ) : page === 'Purchases' ? (
         <Purchases user={user} onNavigate={navigate} onLogin={() => setLoginAsk({})} />
@@ -118,7 +128,8 @@ export default function App() {
       )}
       <Footer onNavigate={navigate} />
       {cartOpen && <CartDrawer items={items} cart={cart} user={user} onPaid={(orderId) => { setCartOpen(false); navigate('Success', orderId); }} onNeedLogin={() => { setCartOpen(false); setLoginAsk({ thenOpenCart: true, reason: 'Log in to pay for the designs in your cart.' }); }} onSessionExpired={() => { doLogout(); setLoginAsk({ thenOpenCart: true, reason: 'Your login has expired. Please log in again.' }); }} onClose={() => setCartOpen(false)} onBrowse={() => { setCartOpen(false); navigate('Designs', 'all'); }} />}
-      {loginAsk && <LoginModal onLogin={doLogin} onClose={() => setLoginAsk(null)} reason={loginAsk.reason} />}
+      {page === 'Reset' && <ResetModal onReset={doReset} onClose={() => { window.location.hash = 'Home'; }} />}
+      {loginAsk && <LoginModal onLogin={doLogin} onRegister={doRegister} onClose={() => setLoginAsk(null)} reason={loginAsk.reason} />}
     </>
   );
 }
