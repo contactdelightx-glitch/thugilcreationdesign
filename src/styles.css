@@ -170,6 +170,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--highlight); out
 .design-card.skeleton .design-info i:first-child { width: 70%; }
 .design-card.skeleton .design-info i:last-child { width: 40%; }
 @keyframes pulse { 50% { opacity: 0.5; } }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 .designs-msg { padding: 32px 0; text-align: center; font-size: 16px; color: var(--muted); }
 .designs-msg.error { color: var(--accent); }
 .designs-end { padding: 20px 0 0; text-align: center; font-size: 13px; color: var(--muted); min-height: 20px; }
@@ -1144,3 +1145,16 @@ body:has(.dpk-section) { overflow-x: clip; } /* the row of packages runs to the 
 .link-btn { border: 0; background: transparent; padding: 0; font: inherit; font-size: 14.5px; font-weight: 500; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .forgot-link { align-self: flex-end; margin-top: -6px; }
 .form-ok { margin: 0; padding: 10px 12px; background: #eef7ee; border-left: 3px solid #2f7d32; font-size: 14px; font-weight: 500; color: #2f6b32; line-height: 1.45; }
+
+/* loading placeholders: a soft shimmer on the placeholder pictures of the lists that are still loading */
+.skeleton .design-img, .skeleton .course-thumb, .own.skeleton { background-image: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%); background-size: 200% 100%; animation: shimmer 1.6s linear infinite; }
+.chat-skel { display: flex; flex-direction: column; gap: 12px; padding: 8px 0; }
+.chat-skel i { display: block; height: 44px; width: 70%; border-radius: 12px; background: var(--gray-hover); animation: pulse 1.4s ease-in-out infinite; }
+.chat-skel i:nth-child(2) { width: 55%; align-self: flex-end; }
+.pkgs-skel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 8px 0; }
+.pkg-skel { display: flex; flex-direction: column; gap: 14px; padding: 26px; background: var(--white); border: 1px solid var(--gray-hover); border-radius: 14px; }
+.pkg-skel i { display: block; height: 16px; background: var(--gray-hover); animation: pulse 1.4s ease-in-out infinite; }
+.pkg-skel i:first-child { width: 50%; height: 24px; }
+.pkg-skel i:nth-child(2) { width: 35%; height: 34px; }
+@media (max-width: 800px) { .pkgs-skel { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .skeleton .design-img, .skeleton .course-thumb, .own.skeleton, .chat-skel i, .pkg-skel i { animation: none; } }

@@ -162,7 +162,7 @@ function PackageList({ packages, onChoose, busyId, user }) {
   useEffect(() => { measure(); window.addEventListener('resize', measure); return () => window.removeEventListener('resize', measure); }, [packages]); // eslint-disable-line react-hooks/exhaustive-deps
   const go = (dir) => row.current?.scrollBy({ left: dir * Math.min(row.current.clientWidth * 0.8, 640), behavior: 'smooth' });
 
-  if (!packages) return <p className="designs-msg">Loading the packages…</p>;
+  if (!packages) return <div className="pkgs-skel" aria-busy="true">{Array.from({ length: 3 }, (_, i) => <div key={i} className="pkg-skel"><i /><i /><i /><i /><i /></div>)}</div>;
   if (!packages.length) return <p className="designs-msg">Packages are coming soon. Please check back shortly.</p>;
   return (
     <section className="dpk-section" aria-label="Packages">
@@ -228,7 +228,7 @@ function WorkFiles({ workId, files }) {
 }
 
 function MyWorks({ works }) {
-  if (!works) return <p className="designs-msg">Loading your works…</p>;
+  if (!works) return <div className="chat-skel" aria-busy="true"><i /><i /><i /></div>;
   if (!works.length) return <p className="designs-msg">You have not sent any work yet. Use <strong>Give work</strong> to send your first one.</p>;
   return (
     <div className="works">

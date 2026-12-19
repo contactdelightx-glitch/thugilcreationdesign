@@ -76,7 +76,7 @@ export default function CourseList({ onOpen }) {
       {!state.loading && !state.error && state.items.length === 0 && <p className="designs-msg">No courses are open right now. Please check back soon.</p>}
 
       <div className="course-grid">
-        {state.loading && <div className="course-card skeleton" aria-hidden="true"><div className="course-thumb" /><div className="course-body"><i /><i /><i /></div></div>}
+        {state.loading && Array.from({ length: 3 }, (_, i) => <div key={i} className="course-card skeleton" aria-hidden="true"><div className="course-thumb" /><div className="course-body"><i /><i /><i /></div></div>)}
         {state.items.map((c) => <CourseCard key={c.id} c={c} onOpen={() => onOpen(c.id)} />)}
       </div>
     </section>

@@ -26,6 +26,7 @@ function MyCourses({ user, onNavigate, onLogin }) {
       {error && error !== 'login' && <p className="designs-msg error">Couldn’t load your courses ({error}).</p>}
       {!loading && !error && items.length === 0 && <div className="designs-msg"><p>You haven’t enrolled in a course yet.</p><button type="button" className="btn-solid purch-btn" onClick={() => onNavigate('Courses')}>Browse courses</button></div>}
       <div className="course-grid">
+        {loading && Array.from({ length: 3 }, (_, i) => <div key={i} className="course-card skeleton" aria-hidden="true"><div className="course-thumb" /><div className="course-body"><i /><i /><i /></div></div>)}
         {items.map((c) => (
           <article key={c.course_id} className="course-card">
             <div className="course-thumb">
@@ -134,7 +135,7 @@ function DoubtChat({ courseId, lesson }) {
           {(
             <>
               <div className="chat-body" aria-live="polite">
-                {state.loading && <p className="chat-note">Loading your messages…</p>}
+                {state.loading && <div className="chat-skel" aria-busy="true"><i /><i /><i /></div>}
                 {state.error && <p className="chat-note error">Couldn’t load your messages ({state.error}).</p>}
                 {!state.loading && !state.error && messages.length === 0 && (
                   <div className="chat-empty">
