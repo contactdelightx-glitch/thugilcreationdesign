@@ -1158,3 +1158,8 @@ body:has(.dpk-section) { overflow-x: clip; } /* the row of packages runs to the 
 .pkg-skel i:nth-child(2) { width: 35%; height: 34px; }
 @media (max-width: 800px) { .pkgs-skel { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .skeleton .design-img, .skeleton .course-thumb, .own.skeleton, .chat-skel i, .pkg-skel i { animation: none; } }
+
+/* no long-press menu or text selection on the page; form fields stay normal */
+html, body { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+input, textarea, select, [contenteditable="true"] { -webkit-touch-callout: default; -webkit-user-select: text; user-select: text; }
+img, video { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: none; }
